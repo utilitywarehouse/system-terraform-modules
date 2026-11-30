@@ -9,6 +9,10 @@ For each team, the module makes:
 - one writer role and one restore role for each database, limited to the database's prefix
   (from [`aws_backup_access`](../aws_backup_access/README.md))
 
+## This comes with a permanent, uncancellable, monetary cost - anything backed up through this module *can not* be deleted, by anyone, until the end of the retention period.   
+
+
+
 ## Layout
 
 ```
