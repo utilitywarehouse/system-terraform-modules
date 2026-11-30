@@ -9,8 +9,6 @@
 
 locals {
   # Retention in days per RPO class and GFS tier
-  # "critical" also needs synchronous multi-master replication, which mongodump
-  # cannot give. These buckets cover only the backup part of it.
   backup_retention = {
     critical = {
       son         = { retention_days = 14, ia_after_days = null }  # 2 weeks
