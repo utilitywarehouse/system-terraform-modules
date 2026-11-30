@@ -1,5 +1,6 @@
 resource "aws_s3_bucket" "bucket" {
   bucket = local.prefixed_name
+  object_lock_enabled = var.object_lock_enabled ? true : null
 
   # tags help with cost allocation
   tags = {
@@ -58,7 +59,7 @@ resource "aws_s3_bucket_versioning" "versioning" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "lifecycle" {
-  count  = var.version_expiration || var.object_expiration || var.use_intelligent_tiering ? 1 : 0
+  count  = var.version_expiration || var.object_expiration || var.use_intelligent_tiering || var.abort_incomplete_multipart_upload_days != null ? 1 : 0
   bucket = aws_s3_bucket.bucket.id
 
   # Expiration of bucket objects
@@ -91,6 +92,20 @@ resource "aws_s3_bucket_lifecycle_configuration" "lifecycle" {
     }
   }
 
+  dynamic "rule" {
+    for_each = var.abort_incomplete_multipart_upload_days != null ? [1] : []
+    content {
+      id     = "abort-incomplete-multipart-upload"
+      status = "Enabled"
+      filter {
+        prefix = ""
+      }
+      abort_incomplete_multipart_upload {
+        days_after_initiation = var.abort_incomplete_multipart_upload_days
+      }
+    }
+  }
+
   # Default to Intelligent-Tiering
   # https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html
   dynamic "rule" {
@@ -113,5 +128,6 @@ output "bucket" {
   value = {
     id  = aws_s3_bucket.bucket.id
     arn = aws_s3_bucket.bucket.arn
+    name = local.prefixed_name
   }
 }

@@ -48,6 +48,18 @@ variable "use_intelligent_tiering" {
   default     = true
 }
 
+variable "object_lock_enabled" {
+  description = "Enable Object Lock. Needs versioning = true. Set the retention with aws_s3_bucket_object_lock_configuration. It cannot be turned off after the bucket is created."
+  type        = bool
+  default     = false
+}
+
+variable "abort_incomplete_multipart_upload_days" {
+  description = "Retention period for incomplete multipart uplaods"
+  type        = number
+  default     = null
+}
+
 locals {
   # bucket name that complies with UW's permission boundaries
   prefixed_name = "uw-${local.caller_account_alias}-${var.team}-${var.name}"

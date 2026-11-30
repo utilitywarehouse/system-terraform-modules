@@ -87,3 +87,30 @@ output "mybucket" {
   value = module.mybucket.bucket
 }
 ```
+
+## Object Lock
+
+Object Lock can be turned on only when the bucket is created, and needs versioning. Set the retention outside
+the module.
+
+```terraform
+module "mybucket" {
+  source                                 = "github.com/utilitywarehouse/system-terraform-modules//aws_bucket?ref=X.X.X"
+  team                                   = "finance"
+  name                                   = "app-backups"
+  versioning                             = true
+  object_lock_enabled                    = true
+  abort_incomplete_multipart_upload_days = 1
+}
+
+resource "aws_s3_bucket_object_lock_configuration" "mybucket" {
+  bucket = module.mybucket.bucket.id
+
+  rule {
+    default_retention {
+      mode = "COMPLIANCE"
+      days = 30
+    }
+  }
+}
+```
