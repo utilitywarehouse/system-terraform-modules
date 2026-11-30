@@ -8,16 +8,6 @@ variable "db" {
   }
 }
 
-variable "name_prefix" {
-  description = "team prefix for role names, e.g. \"telecom\" gives \"telecom-<db>-backup-writer\""
-  type        = string
-
-  validation {
-    condition     = can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.name_prefix)) && length(var.name_prefix) <= 20
-    error_message = "name_prefix must be at most 20 lower case letters, digits and single dashes."
-  }
-}
-
 variable "account_id" {
   type = string
 }

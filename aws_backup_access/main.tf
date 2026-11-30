@@ -17,20 +17,21 @@ data "aws_iam_policy_document" "writer" {
     actions = [
       "s3:PutObject",
       "s3:AbortMultipartUpload",
+      "s3:ListMultipartUploadParts",
     ]
     resources = [for arn in local.primary_bucket_arns : "${arn}/${var.db}/*"]
   }
 }
 
 resource "aws_iam_role" "writer" {
-  name                 = "${var.name_prefix}-${var.db}-backup-writer"
+  name                 = "${var.team}-${var.db}-backup-writer"
   assume_role_policy   = var.assume_role_policy
   permissions_boundary = local.boundary
   max_session_duration = 7200
 }
 
 resource "aws_iam_role_policy" "writer" {
-  name   = "${var.name_prefix}-${var.db}-backup-writer"
+  name   = "${var.team}-${var.db}-backup-writer"
   role   = aws_iam_role.writer.id
   policy = data.aws_iam_policy_document.writer.json
 }
@@ -67,14 +68,14 @@ data "aws_iam_policy_document" "restore" {
 }
 
 resource "aws_iam_role" "restore" {
-  name                 = "${var.name_prefix}-${var.db}-backup-restore"
+  name                 = "${var.team}-${var.db}-backup-restore"
   assume_role_policy   = var.assume_role_policy
   permissions_boundary = local.boundary
   max_session_duration = 7200
 }
 
 resource "aws_iam_role_policy" "restore" {
-  name   = "${var.name_prefix}-${var.db}-backup-restore"
+  name   = "${var.team}-${var.db}-backup-restore"
   role   = aws_iam_role.restore.id
   policy = data.aws_iam_policy_document.restore.json
 }

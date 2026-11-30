@@ -1,14 +1,3 @@
-variable "name_prefix" {
-  description = "team name or team prefix - e.g. \"telecom\" gives \"uw-telecom-backup-<class>-<tier>-<env>\"."
-  type        = string
-
-  validation {
-    # Longest bucket: "uw-<prefix>-backup-critical-grandfather-prod-replica" = 44 + prefix <= 63.
-    condition     = can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.name_prefix)) && length(var.name_prefix) <= 19
-    error_message = "name_prefix must be at most 19 lower case letters, digits and single dashes. Bucket names have a 63 character limit."
-  }
-}
-
 variable "databases" {
   description = "one entry per database. The key is the S3 prefix and the role name part. rpo_class is critical, high, medium or low."
   type = map(object({
@@ -21,17 +10,18 @@ variable "databases" {
   }
 }
 
-variable "environment" {
-  type = string
-}
-
 variable "account_id" {
   type = string
 }
 
 variable "team" {
-  description = "team name; selects the sys-<team>-boundary permissions boundary"
+  description = "team name - used in bucket and role names, and selects the sys-<team>-boundary permissions boundary"
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.team)) && !startswith(var.team, "uw-")
+    error_message = "team must be lower case letters, digits and single dashes, with no \"uw-\" prefix."
+  }
 }
 
 variable "assume_role_policy" {

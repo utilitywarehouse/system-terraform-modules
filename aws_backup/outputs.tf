@@ -1,6 +1,6 @@
 output "buckets" {
   description = "primary bucket name per \"<class>-<tier>\""
-  value       = { for k, b in module.bucket : k => b.name }
+  value       = { for k, b in module.bucket : k => b.bucket.name }
 }
 
 output "roles" {

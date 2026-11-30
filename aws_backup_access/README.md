@@ -11,8 +11,8 @@ access to another database's backups.
 
 | Role | Permissions |
 |---|---|---|
-| `<name_prefix>-<db>-backup-writer` | `PutObject`, `AbortMultipartUpload` on `<primary bucket>/<db>/*` |
-| `<name_prefix>-<db>-backup-restore` | list with `s3:prefix` = `<db>/*`, and `GetObject(Version)` on `<db>/*`, in the primary and replica buckets; `PutObject` on `<grandfather bucket>/restore-tests/<db>/*` |
+| `<team>-<db>-backup-writer` | `PutObject`, `AbortMultipartUpload`, `ListMultipartUploadParts` on `<primary bucket>/<db>/*` |
+| `<team>-<db>-backup-restore` | list with `s3:prefix` = `<db>/*`, and `GetObject(Version)` on `<db>/*`, in the primary and replica buckets; `PutObject` on `<grandfather bucket>/restore-tests/<db>/*` |
 
 Both roles use the `sys-<team>-boundary` permissions boundary.
 
@@ -21,8 +21,8 @@ Both roles use the `sys-<team>-boundary` permissions boundary.
 | Input | Description |
 |---|---|
 | `db` | Database name - use for the S3 prefix and role names. It must match `^[a-z0-9-]+$` |
-| `name_prefix` | Team prefix for the role names. |
-| `account_id`, `team` | Select the `sys-<team>-boundary` permissions boundary. |
+| `team` | Team name - used in the role names, and selects the `sys-<team>-boundary` permissions boundary. |
+| `account_id` | Account of the permissions boundary. |
 | `assume_role_policy` | Trust policy for both roles. |
 | `bucket_arns` | Primary bucket ARN for each tier: `son`, `father`, `grandfather` |
 | `replica_bucket_arns` | Replica bucket ARNs |

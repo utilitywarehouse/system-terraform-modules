@@ -12,10 +12,10 @@ For each team, the module makes:
 ## Layout
 
 ```
-s3://uw-<name_prefix>-backup-<class>-<tier>-<env>/<db>/<dump>.zst
-s3://uw-<name_prefix>-backup-<class>-son-<env>/<db>/incremental/<ts>.zst
-s3://uw-<name_prefix>-backup-<class>-<tier>-<env>-replica/<db>/...
-s3://uw-<name_prefix>-backup-<class>-grandfather-<env>/restore-tests/<db>/<date>.json
+s3://uw-<env>-<team>-backup-<class>-<tier>/<db>/<dump>.zst
+s3://uw-<env>-<team>-backup-<class>-son/<db>/incremental/<ts>.zst
+s3://uw-<env>-<team>-backup-<class>-<tier>-replica/<db>/...
+s3://uw-<env>-<team>-backup-<class>-grandfather/restore-tests/<db>/<date>.json
 ```
 
 ## Retention
@@ -55,12 +55,10 @@ module "telecom_backups" {
     aws.replica = aws.replica
   }
 
-  name_prefix = "telecom"
   databases = {
     "speedcheck" = { rpo_class = "medium" }
   }
 
-  environment          = "prod"
   account_id           = "703452047160"
   team                 = "telecom"
   assume_role_policy   = data.aws_iam_policy_document.vault_auth.json
@@ -70,22 +68,21 @@ module "telecom_backups" {
 
 | Input | Description |
 |---|---|
-| `name_prefix` | The team name or the team `prefix` from `sys-iam-boundaries`. Maximum 19 characters. |
 | `databases` | `{ "<db>" = { rpo_class = "critical" \| "high" \| "medium" \| "low" } }`. The key is the S3 prefix and part of the role names. It must match `^[a-z0-9-]+$`. |
-| `team` | Selects the `sys-<team>-boundary` permissions boundary for the roles. |
+| `team` | Team name, as in `sys-iam-boundaries` - used in bucket and role names, and selects the `sys-<team>-boundary` permissions boundary. Maximum 19 characters in `prod` (S3 bucket name limit). |
 | `assume_role_policy` | Trust policy for the writer and restore roles (the Vault AWS credentials provider). |
 | `admin_principal_arns` | The only principals that can change or delete the bucket policy, versioning, Object Lock, lifecycle, replication or encryption. Put the role that runs `terraform apply` here. |
 
 | Output | Value |
 |---|---|
-| `buckets` | `{ "medium-son" = "uw-telecom-backup-medium-son-prod", ... }` |
+| `buckets` | `{ "medium-son" = "uw-prod-telecom-backup-medium-son", ... }` |
 | `roles` | `{ "speedcheck" = { writer = "<arn>", restore = "<arn>" } }` |
 
 The module above makes these:
 
 | Resource | Name |
 |---|---|
-| Buckets | `uw-telecom-backup-medium-{son,father,grandfather}-prod` and `...-prod-replica` |
+| Buckets | `uw-prod-telecom-backup-medium-{son,father,grandfather}` and `...-replica` |
 | Writer role | `telecom-speedcheck-backup-writer` |
 | Restore role | `telecom-speedcheck-backup-restore` |
 | Replication role | `telecom-backup-replication` |
@@ -151,16 +148,16 @@ spec:
                   value: zstd
                 # <bucket>/<db>: the writer role can write only under this prefix.
                 - name: BUCKET
-                  value: uw-telecom-backup-medium-son-prod/speedcheck
+                  value: uw-prod-telecom-backup-medium-son/speedcheck
 ```
 
 The father and grandfather crons:
 
 | CronJob | `schedule` | `BUCKET` |
 |---|---|---|
-| `speedcheck-backup-son` | `15 1 * * *` (daily) | `uw-telecom-backup-medium-son-prod/speedcheck` |
-| `speedcheck-backup-father` | `45 2 * * 0` (weekly) | `uw-telecom-backup-medium-father-prod/speedcheck` |
-| `speedcheck-backup-grandfather` | `45 3 1 * *` (monthly) | `uw-telecom-backup-medium-grandfather-prod/speedcheck` |
+| `speedcheck-backup-son` | `15 1 * * *` (daily) | `uw-prod-telecom-backup-medium-son/speedcheck` |
+| `speedcheck-backup-father` | `45 2 * * 0` (weekly) | `uw-prod-telecom-backup-medium-father/speedcheck` |
+| `speedcheck-backup-grandfather` | `45 3 1 * *` (monthly) | `uw-prod-telecom-backup-medium-grandfather/speedcheck` |
 
 `mongodump` can't make incrementals, but a database with incrementals should write them to `<son bucket>/<db>/incremental/` with the same writer role.
 
@@ -208,10 +205,10 @@ spec:
                 - name: COMPRESSION
                   value: zstd
                 - name: BUCKET
-                  value: uw-telecom-backup-medium-son-prod/speedcheck
+                  value: uw-prod-telecom-backup-medium-son/speedcheck
                 # The restore role can write only under restore-tests/<db>/.
                 - name: AUDIT
-                  value: uw-telecom-backup-medium-grandfather-prod/restore-tests/speedcheck
+                  value: uw-prod-telecom-backup-medium-grandfather/restore-tests/speedcheck
               command:
                 - /bin/bash
                 - -c
